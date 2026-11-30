@@ -38,7 +38,15 @@ export function mergeTenantConfig(
     flows: Array.isArray(s.flows) && s.flows.length ? s.flows : base.flows,
     roles: Array.isArray(s.roles) && s.roles.length ? s.roles : base.roles,
     nav: Array.isArray(s.nav) && s.nav.length ? s.nav : base.nav,
-    permissions: s.permissions ? { ...base.permissions, ...s.permissions } : base.permissions,
+    permissions: s.permissions
+      ? {
+          ...base.permissions,
+          ...s.permissions,
+          approvePhases: s.permissions.approvePhases
+            ? { ...s.permissions.approvePhases }
+            : base.permissions.approvePhases,
+        }
+      : base.permissions,
     features: s.features ? { ...base.features, ...s.features } : base.features,
   };
 

@@ -9,7 +9,7 @@ import { formatDateTime as formatDate } from '../utils/dates';
 import { isOpsAdminRole, isPlatformAdminRole, type Role } from '../types';
 import { useAuthStore } from '../store/useAuthStore';
 
-const ALL_ROLES: Role[] = ['Marketing', 'Diseño', 'I+D', 'Comercial', 'Manager', 'Admin'];
+const DEFAULT_ROLES: Role[] = ['Marketing', 'Diseño', 'I+D', 'Comercial', 'Manager', 'Admin'];
 
 const EMPTY_FORM = {
   email: '',
@@ -32,9 +32,12 @@ function statusClass(status: string) {
 
 export default function InvitationsPanel() {
   const currentRole = useAuthStore((s) => s.user?.role);
+  const tenantConfig = useAuthStore((s) => s.tenantConfig);
+  const allRoles: Role[] =
+    tenantConfig?.roles?.length ? tenantConfig.roles.map((r) => r.id) : DEFAULT_ROLES;
   const assignableRoles = isPlatformAdminRole(currentRole)
-    ? ALL_ROLES
-    : ALL_ROLES.filter((r) => r !== 'Admin');
+    ? allRoles
+    : allRoles.filter((r) => r !== 'Admin');
   const [invitations, setInvitations] = useState<ApiInvitation[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);

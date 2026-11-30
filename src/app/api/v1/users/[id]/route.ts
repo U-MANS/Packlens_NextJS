@@ -5,8 +5,8 @@ import { requireOrg } from '@/lib/server/org';
 import {
   canAssignRole,
   canManageUsers,
-  isValidUserRole,
-  USER_ROLES,
+  isValidTenantRole,
+  tenantRoleIds,
 } from '@/lib/server/permissions';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { adminDeleteUser, adminUpdateUserMetadata } from '@/lib/supabase/admin-users';
@@ -88,8 +88,8 @@ export async function PATCH(request: NextRequest, context: Ctx) {
   if (body.password) {
     return jsonError('Cambio de contraseña: usar Supabase Dashboard o reset password', 400);
   }
-  if (body.role !== undefined && !isValidUserRole(body.role)) {
-    return jsonError(`Rol no válido. Usa: ${USER_ROLES.join(', ')}`, 400);
+  if (body.role !== undefined && !isValidTenantRole(body.role, ctx.config)) {
+    return jsonError(`Rol no válido. Usa: ${tenantRoleIds(ctx.config).join(', ')}`, 400);
   }
   if (body.status !== undefined && body.status !== 'Activo' && body.status !== 'Inactivo') {
     return jsonError('Estado no válido. Usa: Activo o Inactivo', 400);

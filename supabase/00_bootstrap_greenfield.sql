@@ -23,8 +23,8 @@ create table if not exists public.users (
   id uuid primary key references auth.users(id) on delete cascade,
   name text not null,
   email text not null unique,
-  role text not null default 'Marketing'
-    check (role in ('Marketing', 'Diseño', 'I+D', 'Comercial', 'Admin', 'Manager')),
+  -- Rol libre (plantilla + custom desde Configuración). Sin CHECK de valores fijos.
+  role text not null default 'Marketing',
   status text not null default 'Activo'
     check (status in ('Activo', 'Inactivo')),
   initials text,
@@ -45,7 +45,6 @@ declare
   v_name text;
   v_role text;
   v_initials text;
-  v_allowed text[] := array['Marketing', 'Diseño', 'I+D', 'Comercial', 'Admin', 'Manager'];
 begin
   v_name := nullif(trim(coalesce(new.raw_user_meta_data->>'name', '')), '');
   if v_name is null then
@@ -53,7 +52,7 @@ begin
   end if;
 
   v_role := nullif(trim(coalesce(new.raw_user_meta_data->>'role', '')), '');
-  if v_role is null or not (v_role = any (v_allowed)) then
+  if v_role is null then
     v_role := 'Marketing';
   end if;
 
@@ -96,11 +95,10 @@ select
     split_part(u.email, '@', 1)
   ),
   lower(u.email),
-  case
-    when coalesce(u.raw_user_meta_data->>'role', '') in ('Marketing', 'Diseño', 'I+D', 'Comercial', 'Admin', 'Manager')
-      then u.raw_user_meta_data->>'role'
-    else 'Marketing'
-  end,
+  coalesce(
+    nullif(trim(u.raw_user_meta_data->>'role'), ''),
+    'Marketing'
+  ),
   'Activo',
   coalesce(
     nullif(trim(u.raw_user_meta_data->>'initials'), ''),

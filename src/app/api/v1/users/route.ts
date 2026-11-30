@@ -5,8 +5,8 @@ import { requireOrg } from '@/lib/server/org';
 import {
   canAssignRole,
   canManageUsers,
-  isValidUserRole,
-  USER_ROLES,
+  isValidTenantRole,
+  tenantRoleIds,
 } from '@/lib/server/permissions';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { adminCreateUser } from '@/lib/supabase/admin-users';
@@ -82,8 +82,8 @@ export async function POST(request: NextRequest) {
   if (!body.name?.trim() || !body.email?.trim() || !body.password) {
     return jsonError('Nombre, email y contraseña son obligatorios', 400);
   }
-  if (!isValidUserRole(body.role)) {
-    return jsonError(`Rol no válido. Usa: ${USER_ROLES.join(', ')}`, 400);
+  if (!isValidTenantRole(body.role, ctx.config)) {
+    return jsonError(`Rol no válido. Usa: ${tenantRoleIds(ctx.config).join(', ')}`, 400);
   }
   if (!canAssignRole(ctx.user, body.role)) {
     return jsonError('No puedes asignar el rol Admin de plataforma', 403);

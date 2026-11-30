@@ -1,10 +1,14 @@
-export type Role =
-  | 'Marketing'
-  | 'Diseño'
-  | 'I+D'
-  | 'Admin'
-  | 'Manager'
-  | 'Comercial';
+/** Roles conocidos + custom definidos en Configuración. */
+export type Role = string;
+
+export const KNOWN_ROLES = [
+  'Marketing',
+  'Diseño',
+  'I+D',
+  'Admin',
+  'Manager',
+  'Comercial',
+] as const;
 
 /** Admin de plataforma o jefe de cliente (operativo). */
 export function isOpsAdminRole(role: string | null | undefined): boolean {

@@ -37,7 +37,7 @@ interface AppUser {
   joinedAt: string;
 }
 
-const DEPT_COLORS: Record<Dept, string> = {
+const DEPT_COLORS: Record<string, string> = {
   Marketing:
     'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/35',
   Diseño:
@@ -52,7 +52,7 @@ const DEPT_COLORS: Record<Dept, string> = {
     'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/35',
 };
 
-const AVATAR_COLORS: Record<Dept, string> = {
+const AVATAR_COLORS: Record<string, string> = {
   Marketing: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300',
   Diseño: 'bg-purple-100 text-purple-700 dark:bg-violet-500/20 dark:text-violet-300',
   'I+D': 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300',
@@ -61,7 +61,19 @@ const AVATAR_COLORS: Record<Dept, string> = {
   Manager: 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300',
 };
 
-const ALL_DEPTS: Dept[] = ['Marketing', 'Diseño', 'I+D', 'Comercial', 'Manager', 'Admin'];
+const FALLBACK_DEPT_COLOR =
+  'bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-500/15 dark:text-slate-300 dark:border-slate-500/30';
+const FALLBACK_AVATAR_COLOR = 'bg-slate-100 text-slate-700 dark:bg-slate-500/20 dark:text-slate-300';
+
+const DEFAULT_DEPTS: Dept[] = ['Marketing', 'Diseño', 'I+D', 'Comercial', 'Manager', 'Admin'];
+
+function deptColor(role: string) {
+  return DEPT_COLORS[role] ?? FALLBACK_DEPT_COLOR;
+}
+
+function avatarColor(role: string) {
+  return AVATAR_COLORS[role] ?? FALLBACK_AVATAR_COLOR;
+}
 
 const EMPTY_FORM = {
   name: '',
@@ -86,7 +98,7 @@ function mapAppUser(u: ApiUser): AppUser {
     role,
     status: u.status as UserStatus,
     initials: initialsFromName(u.name, u.initials),
-    avatarColor: AVATAR_COLORS[role] ?? 'bg-slate-100 text-slate-700',
+    avatarColor: avatarColor(role),
     joinedAt: u.joined_at ?? u.created_at,
   };
 }
@@ -149,7 +161,7 @@ interface RoleSelectProps {
   onChange: (role: Dept) => void;
 }
 
-function RoleSelect({ user, disabled, roles = ALL_DEPTS, onChange }: RoleSelectProps) {
+function RoleSelect({ user, disabled, roles = DEFAULT_DEPTS, onChange }: RoleSelectProps) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const { menuRef, style } = useAnchoredMenu(open ? buttonRef.current : null, () => setOpen(false));
@@ -165,9 +177,9 @@ function RoleSelect({ user, disabled, roles = ALL_DEPTS, onChange }: RoleSelectP
         aria-label={`Permiso de acceso de ${user.name}`}
         title="Cambiar permiso de acceso"
         onClick={() => setOpen((v) => !v)}
-        className={`inline-flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-full border text-xs font-semibold transition-colors disabled:opacity-60 disabled:cursor-wait ${
-          DEPT_COLORS[user.role]
-        } ${open ? 'ring-2 ring-accent/30' : 'hover:brightness-95 dark:hover:brightness-110'}`}
+        className={`inline-flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-full border text-xs font-semibold transition-colors disabled:opacity-60 disabled:cursor-wait ${deptColor(
+          user.role
+        )} ${open ? 'ring-2 ring-accent/30' : 'hover:brightness-95 dark:hover:brightness-110'}`}
       >
         {isOpsAdminRole(user.role) && <Shield size={11} />}
         {user.role}
@@ -202,7 +214,7 @@ function RoleSelect({ user, disabled, roles = ALL_DEPTS, onChange }: RoleSelectP
                   }`}
                 >
                   <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-semibold ${DEPT_COLORS[role]}`}
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-semibold ${deptColor(role)}`}
                   >
                     {isOpsAdminRole(role) && <Shield size={10} />}
                     {role}
@@ -291,11 +303,14 @@ function UserRowMenu({
 
 export default function Users() {
   const currentUser = useAuthStore((s) => s.user);
+  const tenantConfig = useAuthStore((s) => s.tenantConfig);
   const isAdmin = isOpsAdminRole(currentUser?.role);
   const isPlatformAdmin = isPlatformAdminRole(currentUser?.role);
+  const allDepts: Dept[] =
+    tenantConfig?.roles?.length ? tenantConfig.roles.map((r) => r.id) : DEFAULT_DEPTS;
   const assignableRoles = isPlatformAdmin
-    ? ALL_DEPTS
-    : ALL_DEPTS.filter((r) => r !== 'Admin');
+    ? allDepts
+    : allDepts.filter((r) => r !== 'Admin');
   const [activeTab, setActiveTab] = useState<'team' | 'invitations'>('team');
 
   const [users, setUsers] = useState<AppUser[]>([]);
@@ -516,14 +531,14 @@ export default function Users() {
 
         {activeTab === 'team' && (
         <div className="mt-5 flex gap-4 flex-wrap">
-          {ALL_DEPTS.map((dept) => (
+          {allDepts.map((dept) => (
             <button
               key={dept}
               type="button"
               onClick={() => setDeptFilter(deptFilter === dept ? 'Todos' : dept)}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors ${
                 deptFilter === dept
-                  ? DEPT_COLORS[dept]
+                  ? deptColor(dept)
                   : 'bg-white border-border text-slate-500 hover:border-slate-300 hover:bg-slate-50'
               }`}
             >
@@ -646,7 +661,7 @@ export default function Users() {
                               />
                             ) : (
                               <span
-                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs font-semibold ${DEPT_COLORS[user.role]}`}
+                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs font-semibold ${deptColor(user.role)}`}
                               >
                                 {isOpsAdminRole(user.role) && <Shield size={11} />}
                                 {user.role}

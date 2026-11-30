@@ -3,7 +3,12 @@ import { NextRequest } from 'next/server';
 import { jsonError, jsonOk } from '@/lib/server/http';
 import { invitationEmailResponse, mapInvitation, sendInvitationEmail } from '@/lib/server/invitations';
 import { requireOrg } from '@/lib/server/org';
-import { canAssignRole, canManageUsers } from '@/lib/server/permissions';
+import {
+  canAssignRole,
+  canManageUsers,
+  isValidTenantRole,
+  tenantRoleIds,
+} from '@/lib/server/permissions';
 import { getAdminClient } from '@/lib/supabase/admin';
 
 function isMissingInvitationsTable(error: { message?: string; code?: string }) {
@@ -58,6 +63,9 @@ export async function POST(request: NextRequest) {
 
   const body = (await request.json()) as { email?: string; role?: string; name?: string };
   if (!body.email || !body.role) return jsonError('email y role son obligatorios', 400);
+  if (!isValidTenantRole(body.role, ctx.config)) {
+    return jsonError(`Rol no válido. Usa: ${tenantRoleIds(ctx.config).join(', ')}`, 400);
+  }
   if (!canAssignRole(user, body.role)) {
     return jsonError('No puedes invitar con el rol Admin de plataforma', 403);
   }

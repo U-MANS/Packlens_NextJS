@@ -74,6 +74,44 @@ export async function updateNavSettings(navVisibility: Record<string, boolean>) 
   });
 }
 
+export type RoleSettingsPayload = {
+  roles: Array<{ id: string; label: string }>;
+  approvablePhases: Array<{ label: string; displayName: string }>;
+  permissions: {
+    approvePhases: Record<string, string[]>;
+    uploadDesignRoles: string[];
+    uploadDesarrolloRoles: string[];
+    uploadArteFinalRoles: string[];
+    manageBriefingRoles: string[];
+    manageUsersRoles: string[];
+  };
+  lockedRoleIds: string[];
+};
+
+export async function getRoleSettings() {
+  return apiFetch<RoleSettingsPayload>('/settings/roles');
+}
+
+export async function updateRoleSettings(payload: {
+  roles: Array<{ id: string; label: string }>;
+  permissions: {
+    approvePhases: Record<string, string[]>;
+    uploadDesignRoles: string[];
+    uploadDesarrolloRoles: string[];
+    uploadArteFinalRoles: string[];
+    manageBriefingRoles: string[];
+  };
+  renames?: Array<{ from: string; to: string }>;
+}) {
+  return apiFetch<RoleSettingsPayload & { config: import('../lib/tenant/types').TenantConfig }>(
+    '/settings/roles',
+    {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
 export interface DebugRegisterPayload {
   name: string;
   email: string;
