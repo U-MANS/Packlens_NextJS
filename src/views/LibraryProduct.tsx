@@ -10,6 +10,7 @@ import {
   FileText,
   Film,
   GitBranch,
+  GitBranchPlus,
   Image as ImageIcon,
   Images,
   Loader2,
@@ -400,14 +401,25 @@ const LibraryProduct = () => {
       </button>
 
       <header className="space-y-3">
-        <div className="flex items-start gap-3">
-          <div className="w-11 h-11 rounded-xl bg-accent/10 text-accent flex items-center justify-center shrink-0">
-            <Package size={22} />
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="w-11 h-11 rounded-xl bg-accent/10 text-accent flex items-center justify-center shrink-0">
+              <Package size={22} />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-2xl font-bold text-primary">{family.name}</h1>
+              <p className="text-sm text-slate-500 font-mono mt-0.5">{family.skuBase}</p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-2xl font-bold text-primary">{family.name}</h1>
-            <p className="text-sm text-slate-500 font-mono mt-0.5">{family.skuBase}</p>
-          </div>
+          <button
+            type="button"
+            onClick={() => navigate(`/projects/new?from=${latest.id}`)}
+            className="shrink-0 inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-2 text-sm font-medium text-white hover:opacity-90"
+            title={`Crear versión v${(latest.version ?? 1) + 1} a partir de ${latest.sku}`}
+          >
+            <GitBranchPlus size={16} />
+            Nueva versión
+          </button>
         </div>
         <div className="flex flex-wrap gap-2 text-sm">
           <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-700">
@@ -462,11 +474,21 @@ const LibraryProduct = () => {
 
       {activeTab === 'versions' && (
         <section className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
             <h2 className="text-lg font-semibold text-primary">Historial de versiones</h2>
-            <span className="text-xs text-slate-400">
-              {family.versionCount} versión{family.versionCount !== 1 ? 'es' : ''}
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-slate-400">
+                {family.versionCount} versión{family.versionCount !== 1 ? 'es' : ''}
+              </span>
+              <button
+                type="button"
+                onClick={() => navigate(`/projects/new?from=${latest.id}`)}
+                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-primary hover:border-accent/40 hover:bg-accent/5"
+              >
+                <GitBranchPlus size={14} className="text-accent" />
+                v{(latest.version ?? 1) + 1}
+              </button>
+            </div>
           </div>
 
           <div className="relative pl-6 space-y-4 before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-px before:bg-border">
